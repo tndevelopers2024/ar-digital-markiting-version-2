@@ -1097,23 +1097,23 @@ export const config = {
       },
       {
         "question": "Can we start with just one service?",
-        "answer": "Yes. You can begin with a website, a brand project, a campaign, or a focused improvement. We can also plan a connected engagement when your design, development, and marketing need to work together."
+        "answer": "Yes. You can begin with a website, a brand project, a campaign, or a focused improvement. We offer individual digital marketing services as well as connected engagements when your design, development, and marketing need to work together."
       },
       {
         "question": "How long will our project take?",
-        "answer": "Timing depends on scope, integrations, content readiness, and the review process. We define stages and agree milestones once we understand your requirements, then keep you involved as the work progresses."
+        "answer": "Timing depends on scope, integrations, content readiness, and the review process. We define stages and agree on milestones once we understand your requirements, then keep you involved as the work progresses. Our digital marketing agency ensures clear communication throughout the project."
       },
       {
         "question": "How is a project priced?",
-        "answer": "We prepare a proposal around your requirements, deliverables, and ongoing support needs. Advertising spend, third-party subscriptions, and applicable taxes are listed separately unless explicitly included."
+        "answer": "We prepare a proposal around your requirements, deliverables, and ongoing support needs. Our digital marketing solutions are planned around the scope of work and services required. Advertising spend, third-party subscriptions, and applicable taxes are listed separately unless explicitly included."
       },
       {
         "question": "Do you work with our existing team?",
-        "answer": "Yes. We can work alongside your in-house marketers, designers, or developers, or support you as an external team. We agree clear responsibilities and keep communication in the tools and rhythm that work for you."
+        "answer": "Yes. We can work alongside your in-house marketers, designers, or developers, or support you as an external team. As a digital agency, we agree on clear responsibilities and keep communication in the tools and rhythm that work for you."
       },
       {
         "question": "Do you provide support after launch?",
-        "answer": "We can plan for maintenance, updates, and future improvements as part of the engagement. Support scope, account access, ownership, and handover arrangements are agreed in writing before work starts."
+        "answer": "We can plan for maintenance, updates, and future improvements as part of the engagement. Support scope, account access, ownership, and handover arrangements are agreed in writing before work starts. This also applies to ongoing website and digital marketing support."
       },
       {
         "question": "What happens after I request a free audit?",

@@ -157,26 +157,26 @@ for (const route of ["/contact", "/portfolio"]) {
   });
 }
 
-test("audit form rejects invalid input and preserves data after a network failure", async ({ page }) => {
+test("homepage shows the revised marketing content and contact path", async ({ page }) => {
   await page.goto("/");
-  const form = page.locator("#audit form");
-  await form.locator('button[type="submit"]').click();
-  await expect(form.locator('[aria-invalid="true"]')).toHaveCount(4);
-  await page.locator("#audit-name").fill("QA Example");
-  await page.locator("#audit-email").fill("qa@example.invalid");
-  await page.locator("#audit-website").fill("javascript:alert(1)");
-  await page.locator("#audit-budget").selectOption({ index: 1 });
-  await form.locator('button[type="submit"]').click();
-  await expect(page.locator("#audit-website")).toHaveAttribute("aria-invalid", "true");
-  await page.locator("#audit-website").fill("https://example.invalid");
-  await page.route("**/api/enquiries", route => route.abort("failed"));
-  await form.locator('button[type="submit"]').click();
-  await expect(form.getByRole("alert")).toContainText("couldn’t confirm delivery");
-  await expect(page.locator("#audit-website")).toHaveValue("https://example.invalid");
-  await page.unroute("**/api/enquiries");
-  await page.route("**/api/enquiries", route => route.fulfill({ status: 200, json: { message: "Your enquiry has been received." } }));
-  await form.locator('button[type="submit"]').click();
-  await expect(page.locator(".audit-success")).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Your growth. Our focus." })).toBeVisible();
+  await expect(page.locator("#services .service-card h3")).toHaveCount(6);
+  await expect(page.locator("#services .service-tagline")).toHaveCount(0);
+
+  const reasons = page.locator("#why-us");
+  await expect(reasons.getByRole("heading", { name: "Why Choose AR Digital?" })).toBeVisible();
+  await expect(reasons.getByRole("heading", { level: 3 })).toHaveCount(5);
+  await expect(reasons.getByRole("table")).toHaveCount(0);
+  await expect(page.locator("#work, #audit, a[href$='#audit']")).toHaveCount(0);
+  await expect(page.locator("#testimonials").getByText("Preview review", { exact: true }).first()).toBeVisible();
+  await expect(page.locator("#testimonials").getByText("Preview content:", { exact: false })).toHaveCount(0);
+
+  const faq = page.locator("#faq");
+  const questions = faq.locator("details");
+  await expect(questions).toHaveCount(7);
+  await expect(questions.filter({ hasText: "Can we start with just one service?" })).toContainText("We offer individual digital marketing services");
+  await faq.getByRole("link", { name: "Let’s talk it through" }).click();
+  await expect(page).toHaveURL(/\/contact$/);
 });
 
 test("FAQ keyboard activation and reviews pause control", async ({ page }) => {
@@ -267,11 +267,11 @@ test("hero presents the agency and one clear action", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator("#hero");
   await expect(hero.getByRole("heading", { level: 1 })).toContainText("Digital marketing");
-  const action = hero.getByRole("link", { name: "Get your free website audit" });
-  await expect(action).toHaveAttribute("href", "#audit");
+  const action = hero.getByRole("link", { name: "Explore services" });
+  await expect(action).toHaveAttribute("href", "#services");
   await expect(hero.getByRole("link")).toHaveCount(1);
   await action.click();
-  await expect(page).toHaveURL(/#audit$/);
+  await expect(page).toHaveURL(/#services$/);
 });
 
 

@@ -1,9 +1,45 @@
 import styles from "./HowWeWork.module.css";
 
 const steps = [
-  { number: "01", label: "UNDERSTAND YOUR AUDIENCE", title: "Find the opportunity.", description: "We review your business goals, audience, website, and current channels to understand where customers find you and where opportunities are missed.", detail: "Audience research · Channel audit", icon: "chat" },
-  { number: "02", label: "BUILD THE CAMPAIGN", title: "Launch with purpose.", description: "We bring the right channels, creative, landing pages, and tracking into a focused campaign plan, with a budget and priorities agreed together.", detail: "Channel strategy · Campaign creative", icon: "plan" },
-  { number: "03", label: "MEASURE AND OPTIMISE", title: "Learn. Refine. Grow.", description: "We review traffic, enquiries, and lead quality, then test and refine your campaigns. Clear reporting helps you understand the next decision.", detail: "Conversion tracking · Clear reporting", icon: "launch" },
+  {
+    label: "UNDERSTAND YOUR AUDIENCE",
+    detail: "Audience research · Channel audit",
+    icon: "chat",
+    about: {
+      title: "Find the opportunity.",
+      description: "We review your business goals, audience, website, and current channels to understand where customers find you and where opportunities are missed.",
+    },
+    homepage: {
+      title: "Understand your audience",
+      description: "We review your business goals, audience, website, and current channels to understand where customers find you and where opportunities are missed, using our digital marketing expertise to identify areas for improvement.",
+    },
+  },
+  {
+    label: "BUILD THE CAMPAIGN",
+    detail: "Channel strategy · Campaign creative",
+    icon: "plan",
+    about: {
+      title: "Launch with purpose.",
+      description: "We bring the right channels, creative, landing pages, and tracking into a focused campaign plan, with a budget and priorities agreed together.",
+    },
+    homepage: {
+      title: "Build the campaign",
+      description: "We bring the right channels, creative, landing pages, and tracking together using our digital marketing strategy, with a focused campaign plan, agreed budget, and clear priorities.",
+    },
+  },
+  {
+    label: "MEASURE AND OPTIMISE",
+    detail: "Conversion tracking · Clear reporting",
+    icon: "launch",
+    about: {
+      title: "Learn. Refine. Grow.",
+      description: "We review traffic, enquiries, and lead quality, then test and refine your campaigns. Clear reporting helps you understand the next decision.",
+    },
+    homepage: {
+      title: "Measure and optimise",
+      description: "We review traffic, enquiries, and lead quality, then test and refine your campaigns. Our performance marketing expertise and clear reporting help you understand results and take the appropriate decisions.",
+    },
+  },
 ];
 
 function StepIcon({ kind }: { kind: string }) {
@@ -12,13 +48,33 @@ function StepIcon({ kind }: { kind: string }) {
   </svg>;
 }
 
-export function HowWeWork() {
-  return <section id="process" className={`section-container ${styles.section}`} aria-labelledby="process-heading">
-    <header className="section-heading"><div><h2 id="process-heading">How We <span>Work</span></h2><p className="section-description">From understanding your audience to improving your next campaign.<br className="description-break"/>{" "}A clear process that keeps your business goals in view.</p></div></header>
-    <div className={styles.grid}>{steps.map(step => <article key={step.number} className={styles.card}>
-      <div className={styles.top}><span className={styles.icon}><StepIcon kind={step.icon}/></span></div>
-      <span className={styles.label}>{step.label}</span><h3>{step.title}</h3><p className={styles.description}>{step.description}</p><p className={styles.detail}>{step.detail}</p>
-    </article>)}</div>
-
-  </section>;
+export function HowWeWork({ homepage = false }: { homepage?: boolean }) {
+  return (
+    <section id="process" className={`section-container ${styles.section}`} aria-labelledby="process-heading">
+      <header className="section-heading">
+        <div>
+          <h2 id="process-heading">How We <span>Work</span></h2>
+          <p className="section-description">
+            {homepage
+              ? "From understanding your audience to improving your next campaign, our digital marketing services keep your business goals in view."
+              : <>From understanding your audience to improving your next campaign.<br className="description-break"/>{" "}A clear process that keeps your business goals in view.</>}
+          </p>
+        </div>
+      </header>
+      <div className={styles.grid}>
+        {steps.map(step => {
+          const { title, description } = homepage ? step.homepage : step.about;
+          return (
+            <article key={step.label} className={styles.card}>
+              <div className={styles.top}><span className={styles.icon}><StepIcon kind={step.icon}/></span></div>
+              <span className={styles.label}>{step.label}</span>
+              <h3>{title}</h3>
+              <p className={styles.description}>{description}</p>
+              <p className={styles.detail}>{step.detail}</p>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
 }

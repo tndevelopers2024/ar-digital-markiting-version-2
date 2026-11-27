@@ -1,13 +1,42 @@
-import { config } from "@/lib/config";
 import { Section } from "@/components/ui/Section";
-import { Brand } from "@/components/ui/Brand";
-function Mark({ positive }: { positive: boolean }) {
-  return <span className={`comparison-mark ${positive ? "positive" : "negative"}`}><svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={positive ? "m4 10 4 4 8-8" : "m6 6 8 8m0-8-8 8"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" pathLength="1" strokeDasharray="1" data-draw/></svg></span>;
-}
+
+const reasons = [
+  {
+    title: "Strategic Digital Marketing Expertise",
+    description: "We bring together creativity, data analysis, and digital marketing expertise and build strategies that align with your business goals.",
+  },
+  {
+    title: "End-to-End Digital Marketing Services",
+    description: "Our digital agency offers a range of services, including SEO, performance marketing, and social media marketing, all under one roof.",
+  },
+  {
+    title: "Results-Driven Digital Agency",
+    description: "As a digital marketing company, we focus on generating quality leads, improving conversions, and maximising ROI to deliver the best outcome.",
+  },
+  {
+    title: "Strategies Tailored for Your Business",
+    description: "We create customised marketing strategies based on your industry, audience, and business objectives to help you achieve your goals.",
+  },
+  {
+    title: "Your Growth is our Priority",
+    description: "As a top digital marketing agency in Mumbai, our team works to build a stronger digital presence and build a customer base for your business growth.",
+  },
+];
+
 export function WhyChooseUs() {
-  const data = config.comparison;
-  return <Section id="why-us" className="comparison-section section-container batch-section">
-    <div className="centered-heading" data-reveal><h2 id="why-us-heading">Why <span>Choose Us</span></h2><p className="section-intro section-description">One team connecting your search, ads, content, and customer journey.<br className="description-break"/>{" "}A shared strategy, clear reporting, and a focus on relevant enquiries.</p></div>
-    <div className="comparison-panel" data-reveal role="region" aria-label="Service comparison" tabIndex={0}><table className="comparison-table"><caption className="sr-only">{data.agency} compared with {data.typical.toLowerCase()}</caption><thead><tr><th scope="col">{data.featureLabel}</th><th scope="col">{data.typical}</th><th scope="col"><Brand/><span className="sr-only">{data.agency}</span></th></tr></thead><tbody>{data.rows.map(row => <tr key={row.label}><th scope="row">{row.label}</th><td><span className="comparison-cell"><Mark positive={false}/><span>{row.typical}</span></span></td><td><span className="comparison-cell"><Mark positive/><span>{row.agency}</span></span></td></tr>)}</tbody></table></div>
-  </Section>;
+  return (
+    <Section id="why-us" className="section-container batch-section">
+      <div className="centered-heading" data-reveal>
+        <h2 id="why-us-heading">Why Choose <span>AR Digital?</span></h2>
+      </div>
+      <div className="why-us-grid">
+        {reasons.map(({ title, description }) => (
+          <article key={title} data-reveal>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </article>
+        ))}
+      </div>
+    </Section>
+  );
 }

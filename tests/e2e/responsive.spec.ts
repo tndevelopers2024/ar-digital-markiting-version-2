@@ -49,9 +49,9 @@ for (const width of [640, 1024, 1199, 1200, 1280, 1366]) {
     const heroBounds = await hero.boundingBox();
     if (width >= 1200) expect(heroBounds!.height).toBeLessThanOrEqual(721);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
-    const action = hero.getByRole("link", { name: "Get your free website audit" });
+    const action = hero.getByRole("link", { name: "Explore services" });
     await expect(action).toBeVisible();
-    await expect(action).toHaveAttribute("href", "#audit");
+    await expect(action).toHaveAttribute("href", "#services");
     const actionBounds = await action.boundingBox();
     expect(actionBounds!.x).toBeGreaterThanOrEqual(0);
     expect(actionBounds!.x + actionBounds!.width).toBeLessThanOrEqual(width);

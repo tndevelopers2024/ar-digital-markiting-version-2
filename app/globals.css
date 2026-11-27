@@ -1460,35 +1460,22 @@ button:disabled { cursor:wait; opacity:.65; }
   font-size: clamp(34px, 3.4vw, 52px);
 }
 
-/* Expanded agency comparison. */
+/* Why Choose AR Digital */
 #why-us { width:min(calc(100% - 80px),1440px); padding-block:64px; }
 #why-us .centered-heading { margin-bottom:40px; }
-#why-us .comparison-panel { padding:30px; border:1px solid #dfe5ef; border-radius:28px; background:#ffffffdf; box-shadow:0 20px 60px #24477f0c; }
-#why-us .comparison-table th:first-child { width:22%; }
-#why-us .comparison-table thead th:nth-child(2) { width:37%; }
-#why-us .comparison-table thead th:last-child { width:41%; }
-#why-us .comparison-table thead th { padding:28px; font-size:16px; }
-#why-us .comparison-table tbody th,#why-us .comparison-table td { padding:26px 28px; font-size:16px; line-height:1.7; }
-#why-us .comparison-table tbody th { color:#263c60; font-weight:500; }
-#why-us .comparison-table th:last-child,#why-us .comparison-table td:last-child { background:#edf3fd; color:#294d85; }
-#why-us .comparison-table .brand { justify-content:flex-start; }
-#why-us .comparison-table .brand-logo { width:72px; height:46px; }
-#why-us .comparison-table .brand-label { font-size:15px; }
-#why-us .comparison-table .brand-label > span { font-size:12px; }
-#why-us .comparison-mark { width:30px; height:30px; }
-#why-us .comparison-mark.positive { background:#355ba5; color:white; }
-#why-us .comparison-mark.negative { background:#faebed; color:#b94c53; }
-#why-us .comparison-cell { gap:14px; }
-@media(hover:hover) { #why-us tbody tr:hover th,#why-us tbody tr:hover td { background:#f7f9fc; } #why-us tbody tr:hover td:last-child { background:#e4edfc; } }
+.why-us-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:18px; }
+.why-us-grid article { grid-column:span 2; padding:clamp(20px,2.5vw,32px); border:1px solid #dce5f1; border-radius:22px; background:#fff; }
+.why-us-grid article:nth-last-child(-n+2) { grid-column:span 3; }
+.why-us-grid h3 { margin-bottom:12px; font:500 clamp(20px,2vw,26px)/1.2 var(--font-heading),sans-serif; color:var(--brand-blue); }
+.why-us-grid p { font-size:15px; line-height:1.75; color:#596474; }
+@media(max-width:900px) {
+  .why-us-grid article { grid-column:span 3; }
+  .why-us-grid article:last-child { grid-column:1/-1; }
+}
 @media(max-width:767px) {
   #why-us { width:calc(100% - 32px); padding-block:40px; }
-  #why-us .comparison-panel { padding:12px; border-radius:20px; overflow-x:auto; }
-  #why-us .comparison-table { min-width:650px; }
-  #why-us .comparison-table thead th,#why-us .comparison-table tbody th,#why-us .comparison-table td { padding:18px 14px; font-size:13px; }
-  #why-us .comparison-cell { flex-direction:row; gap:10px; }
-  #why-us .comparison-mark { width:24px; height:24px; }
-  #why-us .comparison-table .brand-label { display:block; font-size:12px; }
-  #why-us .comparison-table .brand-label > span { font-size:10px; }
+  #why-us .centered-heading { margin-bottom:24px; }
+  .why-us-grid { display:flex; flex-direction:column; gap:12px; }
 }
 
 /* Refined opening banner. */

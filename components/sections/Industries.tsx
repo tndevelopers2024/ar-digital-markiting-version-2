@@ -32,7 +32,7 @@ export function Industries() {
   const item = items[active];
   const story = stories[active];
   return <Section id="industries" className={`industries section-container batch-section ${styles.section}`}>
-    <div className={styles.heading}><div><p className={styles.eyebrow}>Different worlds. Shared ambition.</p><h2 id="industries-heading">Your industry.<br /><span>Our next possibility.</span></h2></div><p>Every business has its own world.<br />We get to know yours, then shape the design, content, and marketing around it.</p></div>
+    <div className={styles.heading}><div><p className={styles.eyebrow}>Different worlds. Shared ambition.</p><h2 id="industries-heading">Your industry.<br /><span>Our next possibility.</span></h2></div><p>Every business has its own world. We get to know yours, then shape the design, content, and brand voice around it with the right digital marketing approach.</p></div>
     <div className={styles.showcase} onMouseEnter={() => setEngaged(true)} onMouseLeave={() => setEngaged(false)} onFocusCapture={() => setEngaged(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setEngaged(false); }}>
       <div className={styles.menu}>
         <div className={styles.options} role="group" aria-label="Choose an industry">{items.map((industry,index) => <button type="button" key={industry.name} aria-pressed={active === index} aria-controls="industry-feature" className={styles.option} onClick={() => { setActive(index); setPaused(true); }}><Icon name={industry.icon} /><span>{industry.name}</span></button>)}</div>

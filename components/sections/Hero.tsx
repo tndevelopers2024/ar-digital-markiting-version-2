@@ -5,11 +5,9 @@ export function Hero() {
   return <section id="hero" className={`section-container ${styles.hero}`} aria-labelledby="hero-heading">
     <div className={styles.backdrop} aria-hidden="true" />
     <div className={styles.copy}>
-      <p className={styles.eyebrow}>AR DIGITAL MARKETING</p>
       <h1 id="hero-heading" className={styles.title}>Digital marketing<br/>that helps your<br/><span>business grow.</span></h1>
-      <p className={styles.description}>We help businesses reach the right people and turn attention into enquiries through SEO, paid advertising, social media and creative content.</p>
-      <div className={styles.actions}><Link href="#audit" className={styles.primary}>Get your free website audit</Link></div>
-      <p className={styles.promise}>Audience-first strategy <span>·</span> Clear reporting <span>·</span> Ongoing optimisation</p>
+      <p className={styles.description}>We help businesses reach the right people through SEO, paid advertising, social media, and creative content.</p>
+      <div className={styles.actions}><Link href="#services" className={styles.primary}>Explore services</Link></div>
     </div>
     <div className={styles.visual} tabIndex={0} role="img" aria-label="Illustrative marketing plan connecting search, paid ads, and social content to a customer enquiry. This is a concept, not live performance data.">
       <div className={styles.board} aria-hidden="true">
