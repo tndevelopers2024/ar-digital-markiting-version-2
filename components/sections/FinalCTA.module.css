@@ -24,3 +24,4 @@
 .cta > span { display:flex; justify-content:center; align-items:center; gap:14px; }
 .audit .note { margin:16px 0 0; font-size:10px; text-align:center; }
 @media(max-width:800px) { .panel { grid-template-columns:1fr; gap:32px; } .section { padding-block:24px 48px; } .description { max-width:100%; } .intro h2 { font-size:clamp(36px,7vw,54px); } }
+@media(max-width:767px) { .audit > p, .contactMeta { font-size:16px; } }

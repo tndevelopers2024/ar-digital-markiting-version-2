@@ -115,7 +115,7 @@ body:has(#main) :is(h1,h2,h3,h4,h5,h6,a,button,summary,strong,b) span { font-wei
 #main.inner-pages .contact-form { background:#fff; border-top:4px solid #285eae; padding:clamp(24px,3.3vw,48px); box-shadow:0 20px 60px #285eae0d; }
 #main.inner-pages .contact-form .form-field label { font-size:13px; }
 #main.inner-pages .contact-form :is(input,select,textarea) { background-color:#f8faff; border-radius:10px; font-size:16px; }
-#main.inner-pages .contact-form :is(input,select) { min-height:52px; }
+#main.inner-pages .contact-form :is(input:not([type="checkbox"]),select) { min-height:52px; }
 #main.inner-pages .contact-form .button { min-height:56px; border-radius:12px; }
 #main.inner-pages .contact-form :is(input,select,textarea):focus-visible { outline:2px solid #285eae; outline-offset:2px; }
 #main.inner-pages .contact-form .form-note { font-size:12px; }
@@ -138,3 +138,44 @@ body:has(#main.service-pages .service-page-cta) .footer-invitation { display:non
 
 /* Keep decorative markers out of labels and illustrative browser chrome. */
 .status-dot, .campaign-signal-label i, .demo-dots { display:none!important; }
+
+.cms-article-body { overflow-wrap: anywhere; }
+.cms-article-body :is(h2,h3) { margin: 1.4em 0 .5em; scroll-margin-top: 6rem; }
+.cms-article-body p { margin: .8em 0; }
+.cms-article-body img { max-width: 100%; height: auto; border-radius: 12px; }
+.cms-article-body ul, .cms-article-body ol { padding-inline-start: 1.6em; }
+.cms-article-body ul { list-style: disc; }
+.cms-article-body ol { list-style: decimal; }
+.cms-article-body blockquote { padding-left: 1em; border-left: 3px solid #285eae; }
+.cms-article-body a { color: #285eae; text-decoration: underline; }
+
+/* Standards checklist: body text is at least 16px on phones. Labels, buttons,
+   captions and small print keep their sizes. */
+@media(max-width:767px) {
+ :root { --text-body:16px; }
+ #main .section-description,
+ #main:is(.inner-pages,.service-pages) .directory-card-copy p,
+ #main:is(.inner-pages,.service-pages) :is(.bespoke-heading,.service-page-section-heading) > p,
+ #services .service-description,
+ .accordion summary,
+ .about-values p, .app-task-stack p, .bespoke-bullets li, .bespoke-journey p, .blog-card-copy > p:not(.insight-meta),
+ .brand-questions li p, .brand-takeaway > div p, .channel-explanation > div, .design-deliverables p, .marketing-funnel li p,
+ .production-roles p, .project-enquiry-points, .service-scope-grid p, .service-directory-card p, .service-feature-grid p,
+ .service-method li p, .service-faq .accordion-answer p, .team-working article p, .test-priority-lanes p, .ux-path p,
+ .video-edit-list article p, .video-formats p, .why-us-grid p,
+ .footer-directory .footer-brand > p, .footer-invitation h2 + p, .footer-contact-details { font-size:16px; }
+}
+
+/* Standards checklist: tap targets are at least 44x44px on phones and touch
+   screens. Negative margins keep text links where they were. */
+@media(max-width:767px), (pointer:coarse) {
+ .nav-cta.nav-cta-mobile { min-height:44px; }
+ .card-action { width:44px; height:44px; }
+ .demo-controls button { min-height:44px; }
+ .footer-directory nav a { min-width:44px; padding-block:11px; }
+ .footer-directory .footer-brand > a:first-child { padding-block:12px; }
+ .footer-contact-link { min-height:44px; }
+ .faq-contact a { padding-top:16px; }
+ .article-takeaway > a { padding-block:13px; }
+ .service-list-header > a { padding-block:11px; margin-block:-11px; }
+}

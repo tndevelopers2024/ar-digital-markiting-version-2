@@ -1,0 +1,33 @@
+export const defaults = {
+  title: "Where does the journey get difficult?",
+  description:
+    "We look for the moments when people hesitate, miss a next step, or leave. Those are useful places to start improving a product.",
+  label: "Understand",
+  emphasis: "“Is this for me?”",
+  paragraph: "Clear page structure and familiar language.",
+  label2: "Decide",
+  emphasis2: "“What happens next?”",
+  paragraph2: "Useful context and obvious choices.",
+  label3: "Complete",
+  emphasis3: "“Did that work?”",
+  paragraph3: "Helpful feedback and error recovery.",
+  label4: "A CONNECTED DESIGN SYSTEM",
+  text: "Aa ",
+  label5: "Clear hierarchy",
+  label6: "Primary action",
+  label7: "Secondary",
+  text2: "Email address ",
+  label8: "you@business.com",
+  text3: "✓ Your changes have been saved.",
+  title2: "Design once. Use it well.",
+  description2:
+    "A shared set of components helps your product feel familiar from one screen to the next.",
+  point: "Reusable buttons, inputs, and navigation",
+  point2: "Clear states for loading, success, and errors",
+  point3: "Typography and spacing rules",
+  point4: "Annotated designs for your developers",
+  heading: "Test the idea before the build.",
+  paragraph4:
+    "A clickable prototype lets people try the important tasks. We use the feedback to improve the flow while changes are still simple to make.",
+  label9: "Research → Wireframe → Prototype → Test → Handover",
+} as const;

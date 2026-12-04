@@ -8,6 +8,10 @@ export const site = {
   url: configuredUrl?.replace(/\/$/, "") || "http://localhost:3000",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
   indexable: process.env.NEXT_PUBLIC_SITE_INDEXABLE === "true" && !!configuredUrl?.startsWith("https://"),
+  // Browser UI colour (theme-color, web manifest): the brand blue, --brand-blue in globals.css.
+  themeColor: "#285eae",
+  // Page background, shown behind the icon while an installed site opens.
+  backgroundColor: "#faf9f6",
   address: {
     label: "Dubai Office",
     line1: "Skycourt Tower C 110",

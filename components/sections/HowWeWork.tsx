@@ -1,46 +1,5 @@
+import { defaults as copy } from "@/lib/cms/content/home-process";
 import styles from "./HowWeWork.module.css";
-
-const steps = [
-  {
-    label: "UNDERSTAND YOUR AUDIENCE",
-    detail: "Audience research · Channel audit",
-    icon: "chat",
-    about: {
-      title: "Find the opportunity.",
-      description: "We review your business goals, audience, website, and current channels to understand where customers find you and where opportunities are missed.",
-    },
-    homepage: {
-      title: "Understand your audience",
-      description: "We review your business goals, audience, website, and current channels to understand where customers find you and where opportunities are missed, using our digital marketing expertise to identify areas for improvement.",
-    },
-  },
-  {
-    label: "BUILD THE CAMPAIGN",
-    detail: "Channel strategy · Campaign creative",
-    icon: "plan",
-    about: {
-      title: "Launch with purpose.",
-      description: "We bring the right channels, creative, landing pages, and tracking into a focused campaign plan, with a budget and priorities agreed together.",
-    },
-    homepage: {
-      title: "Build the campaign",
-      description: "We bring the right channels, creative, landing pages, and tracking together using our digital marketing strategy, with a focused campaign plan, agreed budget, and clear priorities.",
-    },
-  },
-  {
-    label: "MEASURE AND OPTIMISE",
-    detail: "Conversion tracking · Clear reporting",
-    icon: "launch",
-    about: {
-      title: "Learn. Refine. Grow.",
-      description: "We review traffic, enquiries, and lead quality, then test and refine your campaigns. Clear reporting helps you understand the next decision.",
-    },
-    homepage: {
-      title: "Measure and optimise",
-      description: "We review traffic, enquiries, and lead quality, then test and refine your campaigns. Our performance marketing expertise and clear reporting help you understand results and take the appropriate decisions.",
-    },
-  },
-];
 
 function StepIcon({ kind }: { kind: string }) {
   return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -49,15 +8,17 @@ function StepIcon({ kind }: { kind: string }) {
 }
 
 export function HowWeWork({ homepage = false }: { homepage?: boolean }) {
+  const { steps } = copy;
+
   return (
     <section id="process" className={`section-container ${styles.section}`} aria-labelledby="process-heading">
       <header className="section-heading">
         <div>
-          <h2 id="process-heading">How We <span>Work</span></h2>
+          <h2 id="process-heading">{copy.heading}<span>{copy.label}</span></h2>
           <p className="section-description">
             {homepage
-              ? "From understanding your audience to improving your next campaign, our digital marketing services keep your business goals in view."
-              : <>From understanding your audience to improving your next campaign.<br className="description-break"/>{" "}A clear process that keeps your business goals in view.</>}
+              ? copy.introduction
+              : <>{copy.paragraph}<br className="description-break"/>{" "}{copy.paragraph2}</>}
           </p>
         </div>
       </header>

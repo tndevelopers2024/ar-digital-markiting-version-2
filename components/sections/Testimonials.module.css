@@ -25,3 +25,5 @@
 @media(max-width:1000px) { .group { width:calc((100% + var(--gap)) * 2); } @keyframes reviews { to { transform:translateX(calc(-2 * (100% + var(--gap)))); } } }
 @media(max-width:600px) { .group { width:calc((100% + var(--gap)) * 4); } .card { padding:24px; } .bottom { flex-direction:column; gap:10px; } @keyframes reviews { to { transform:translateX(calc(-4 * (100% + var(--gap)))); } } }
 @media(prefers-reduced-motion:reduce) { .track { animation:none; will-change:auto; } .viewport { overflow-x:auto; } .group[aria-hidden] { display:none; } .bottom button { display:none; } }
+@media(max-width:767px) { .card blockquote p { font-size:16px; } }
+@media(max-width:767px),(pointer:coarse) { .bottom button { min-height:44px; margin-block:-9px; } }

@@ -1231,7 +1231,7 @@ export const config = {
     "ctaAction": "Talk about your project",
     "companyLabel": "Company",
     "buildLabel": "Design & development",
-    "growLabel": "Marketing & technology",
+    "growLabel": "Digital marketing",
     "helpHeading": "Not sure where to start?",
     "helpDescription": "Explore how we work, read practical advice, or start with a website audit.",
     "helpLinks": [
@@ -1610,19 +1610,19 @@ export const servicePages = [
     "slug": "graphic-design",
     "name": "Graphic Design & Branding",
     "heading": "Design people recognise. Across every touchpoint.",
-    "description": "Bring a consistent look to your business with a logo, colours, and everyday marketing materials that work together.",
+    "description": "A strong brand goes beyond an appealing logo. We combine graphic design, brand strategy, and visual identity to give your business a distinct and consistent presence.",
     "visual": "design",
     "features": [
       {
-        "title": "Logo design",
+        "title": "Company Logo Design",
         "description": "A clear, flexible mark that works across print and digital."
       },
       {
-        "title": "Visual identity",
+        "title": "Brand Visual Identity",
         "description": "Colours, typography, and image styles for a consistent look."
       },
       {
-        "title": "Marketing materials",
+        "title": "Branding & Marketing Materials",
         "description": "Brochures, presentations, business cards, and campaign graphics."
       },
       {

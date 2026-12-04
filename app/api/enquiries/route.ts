@@ -29,11 +29,12 @@ export async function POST(request:Request) {
  if(!parsed.success)return reply("Please check all fields and try again.",400);
  const endpoint=process.env.ENQUIRY_WEBHOOK_URL;
  const token=process.env.ENQUIRY_WEBHOOK_TOKEN;
- if(!endpoint||!token)return reply("Online enquiries are temporarily unavailable. Please try again later.",503);
+ // Logs name the failure only: never the visitor's details or the receiver token.
+ if(!endpoint||!token){console.error("Enquiry not delivered: ENQUIRY_WEBHOOK_URL or ENQUIRY_WEBHOOK_TOKEN is not set.");return reply("Online enquiries are temporarily unavailable. Please try again later.",503);}
  try {
-  if(new URL(endpoint).protocol!=="https:")return reply("Online enquiries are temporarily unavailable.",503);
+  if(new URL(endpoint).protocol!=="https:"){console.error("Enquiry not delivered: ENQUIRY_WEBHOOK_URL must use https.");return reply("Online enquiries are temporarily unavailable.",503);}
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({id:randomUUID(),receivedAt:new Date().toISOString(),kind:parsed.data.kind,data:parsed.data.data}),signal:AbortSignal.timeout(10000),redirect:"error",cache:"no-store"});
-  if(!response.ok)return reply("We couldn’t send your enquiry. Please try again later.",502);
+  if(!response.ok){console.error(`Enquiry not delivered: the receiver answered HTTP ${response.status}.`);return reply("We couldn’t send your enquiry. Please try again later.",502);}
   return reply("Your enquiry has been received.",200);
- } catch {return reply("We couldn’t confirm delivery. Please try again later.",502);}
+ } catch(error) {console.error("Enquiry delivery failed:",error instanceof Error?`${error.name}: ${error.message}`:String(error));return reply("We couldn’t confirm delivery. Please try again later.",502);}
 }

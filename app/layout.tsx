@@ -4,6 +4,7 @@ import { config } from "@/lib/config";
 import { site } from "@/lib/site";
 import { Loader } from "@/components/ui/Loader";
 import { WhatsAppFab } from "@/components/ui/WhatsAppFab";
+import { PublicOnly } from "@/components/admin/PublicContent";
 import "./globals.css";
 import "./page-polish.css";
 
@@ -30,16 +31,16 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: config.title, description: config.description },
 };
 
-export const viewport: Viewport = { themeColor: "#FAF9F6", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: site.themeColor, colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${outfit.variable}`}>
       <body>
-        <Loader />
+        <PublicOnly><Loader /></PublicOnly>
         <a className="skip-link" href="#main">Skip to content</a>
         {children}
-        <WhatsAppFab />
+        <PublicOnly><WhatsAppFab /></PublicOnly>
       </body>
     </html>
   );

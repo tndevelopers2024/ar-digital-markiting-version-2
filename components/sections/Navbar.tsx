@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Brand } from "@/components/ui/Brand";
 import { Button } from "@/components/ui/Button";
-import { config, servicePages, siteFeatures } from "@/lib/config";
+import { defaults as navigation } from "@/lib/cms/content/navigation";
+import { config, siteFeatures } from "@/lib/config";
 import {
   Navbar as AceternityNavbar,
   NavBody,
@@ -61,10 +62,10 @@ export function Navbar({ innerPage = false }: { innerPage?: boolean }) {
     };
   }, []);
 
-  const navItems = config.navigation.map((link) => ({
+  const navItems = navigation.links.map((link) => ({
     name: link.label,
     link:
-      link.label === "Services" && siteFeatures.servicePages
+      link.href === "/services" && siteFeatures.servicePages
         ? "/services"
         : homeHref(link.href),
   }));
@@ -90,7 +91,7 @@ export function Navbar({ innerPage = false }: { innerPage?: boolean }) {
             activeHref={pathname}
             renderItem={(item) => {
               const isServices =
-                item.name === "Services" && siteFeatures.servicePages;
+                item.link === "/services" && siteFeatures.servicePages;
               const active = isServices
                 ? isActive("/services")
                 : isActive(item.link);
@@ -108,6 +109,7 @@ export function Navbar({ innerPage = false }: { innerPage?: boolean }) {
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "relative px-3.5 py-1.5 text-sm font-medium transition-colors duration-200 rounded-full flex items-center gap-1",
+                      isServices && "pr-1",
                       active
                         ? "text-neutral-900 font-semibold"
                         : "text-neutral-600 ",
@@ -126,7 +128,7 @@ export function Navbar({ innerPage = false }: { innerPage?: boolean }) {
                           e.stopPropagation();
                           setServicesOpen(!servicesOpen);
                         }}
-                        className="relative z-20 min-h-11 min-w-7 flex items-center justify-center text-neutral-500 transition-transform"
+                        className="relative z-20 min-h-11 min-w-7 pl-0.5 flex items-center justify-start text-neutral-500 transition-transform"
                       >
                         <svg
                           width="12"
@@ -174,7 +176,7 @@ export function Navbar({ innerPage = false }: { innerPage?: boolean }) {
                             </Link>
                           </div>
                           <ul className="grid grid-cols-2 gap-2 pt-4">
-                            {servicePages.map((service) => (
+                            {navigation.services.map((service) => (
                               <li key={service.slug}>
                                 <Link
                                   href={`/services/${service.slug}`}
@@ -198,11 +200,11 @@ export function Navbar({ innerPage = false }: { innerPage?: boolean }) {
           {/* Primary Action Button */}
           <div className="relative z-20 pl-2">
             <Button
-              href={homeHref(config.booking.href)}
+              href={homeHref(navigation.contact.href)}
               onClick={closeMenus}
               className="nav-cta"
             >
-              {config.booking.label}
+              {navigation.contact.label}
             </Button>
           </div>
         </NavBody>
@@ -213,18 +215,18 @@ export function Navbar({ innerPage = false }: { innerPage?: boolean }) {
             <Link
               href="/"
               onClick={closeMenus}
-              className="flex items-center"
+              className="flex min-h-11 items-center"
               aria-label={`${config.name} home`}
             >
               <Brand />
             </Link>
             <div className="flex items-center gap-2">
               <Button
-                href={homeHref(config.booking.href)}
+                href={homeHref(navigation.contact.href)}
                 onClick={closeMenus}
                 className="nav-cta nav-cta-mobile"
               >
-                {config.booking.label}
+                {navigation.contact.label}
               </Button>
               <MobileNavToggle
                 isOpen={open}
@@ -238,9 +240,9 @@ export function Navbar({ innerPage = false }: { innerPage?: boolean }) {
 
           <MobileNavMenu isOpen={open} onClose={() => setOpen(false)}>
             <div className="flex flex-col w-full divide-y divide-neutral-100">
-              {config.navigation.map((link) => {
+              {navigation.links.map((link) => {
                 const isServices =
-                  link.label === "Services" && siteFeatures.servicePages;
+                  link.href === "/services" && siteFeatures.servicePages;
                 const linkHref = isServices ? "/services" : homeHref(link.href);
                 const active = isActive(linkHref);
 
@@ -267,7 +269,7 @@ export function Navbar({ innerPage = false }: { innerPage?: boolean }) {
                           <span className="text-neutral-400 text-xs">+</span>
                         </summary>
                         <div className="flex flex-col gap-2 mt-2 pt-2 border-t border-neutral-200/60">
-                          {servicePages.map((service) => (
+                          {navigation.services.map((service) => (
                             <Link
                               key={service.slug}
                               href={`/services/${service.slug}`}
@@ -287,11 +289,11 @@ export function Navbar({ innerPage = false }: { innerPage?: boolean }) {
 
             <div className="w-full pt-3">
               <Button
-                href={homeHref(config.booking.href)}
+                href={homeHref(navigation.contact.href)}
                 onClick={closeMenus}
                 className="nav-cta w-full"
               >
-                {config.booking.label}
+                {navigation.contact.label}
               </Button>
             </div>
           </MobileNavMenu>

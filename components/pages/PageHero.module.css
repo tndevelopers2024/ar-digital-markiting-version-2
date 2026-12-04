@@ -22,10 +22,11 @@
  .content { width:100%; max-width:none; }
  .hero h1 { font-size:clamp(32px,8vw,46px); }
  .breadcrumb { font-size:10px; margin-bottom:20px; }
- .description { font-size:15px; margin-top:20px; }
+ .description { font-size:16px; margin-top:20px; }
  .actions { margin-top:24px; gap:10px; }
  .actions a { padding:13px 18px; }
  .photo { position:relative; inset:auto; z-index:-1; order:2; height:230px; margin:20px -24px 0; }
  .photo::after { content:""; position:absolute; inset:0; background:linear-gradient(#f4f8ff,transparent 45%); }
  .hero::after { display:none; }
 }
+@media(max-width:767px),(pointer:coarse) { .breadcrumb a { padding:14px 6px; margin:-14px -6px; } }

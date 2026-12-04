@@ -1,11 +1,13 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { readFileSync } from "node:fs";
+import { servicePages } from "../../lib/config";
+import { blogPosts } from "../../lib/blog-data";
 
-const manifest = JSON.parse(readFileSync(".next/prerender-manifest.json", "utf8"));
-const routes: string[] = Object.keys(manifest.routes).filter(path =>
-  !path.startsWith("/_") && !/\.(xml|txt|svg|ico|png)$/.test(path) && path !== "/opengraph-image" && !/^\/projects(?:\/|$)/.test(path),
-);
+const routes = ["/", "/about", "/services", "/portfolio", "/team", "/blogs", "/contact", "/privacy-policy", "/terms-and-conditions",
+  ...servicePages.map(service => "/services/" + service.slug),
+  ...["content-marketing", "performance-marketing", "social-media-marketing", "search-engine-optimisation"].map(slug => "/services/" + slug),
+  ...blogPosts.map(post => "/blogs/" + post.slug),
+];
 
 async function prepare(page: Page, suppressPopup = true) {
   await page.addInitScript(suppress => {
@@ -77,7 +79,7 @@ test("navigation, services menu, Escape, and browser history", async ({ page, is
     await expect(page.locator("#mobile-navigation-menu")).toHaveCount(0);
     await toggle.click();
     await page.locator("#mobile-navigation-menu summary").click();
-    await page.locator("#mobile-navigation-menu").getByRole("link", { name: "Web Development", exact: true }).click();
+    await page.locator("#mobile-navigation-menu").getByRole("link", { name: "Website Design & Development", exact: true }).click();
   } else {
     const toggle = page.getByRole("button", { name: "Toggle services menu" });
     await toggle.focus();
@@ -87,7 +89,7 @@ test("navigation, services menu, Escape, and browser history", async ({ page, is
     await expect(toggle).toBeFocused();
     await expect(page.locator("#desktop-services-menu")).toHaveCount(0);
     await page.keyboard.press("Enter");
-    await page.locator("#desktop-services-menu").getByRole("link", { name: "Web Development", exact: true }).click();
+    await page.locator("#desktop-services-menu").getByRole("link", { name: "Website Design & Development", exact: true }).click();
   }
   await expect(page).toHaveURL(/\/services\/web-development$/);
   await expect(page.locator("h1")).toHaveText("Web Development");
@@ -128,19 +130,21 @@ for (const route of ["/contact", "/portfolio"]) {
     await page.goto(route);
     const form = page.locator("form.contact-form");
     await form.getByRole("button", { name: "Send enquiry" }).click();
-    await expect(form.locator('[aria-invalid="true"]')).toHaveCount(4);
+    await expect(form.locator('[aria-invalid="true"]')).toHaveCount(5);
     await expect(form.getByLabel("Your name")).toBeFocused();
     const message = "Local automated QA enquiry. This is intercepted and must not be delivered.";
     await form.getByLabel("Your name").fill("QA Example");
     await form.getByLabel("Email address").fill("qa@example.invalid");
     await form.getByLabel("What can we help with?").selectOption({ label: "Not sure yet" });
     await form.getByLabel("A little about your project").fill(message);
+    await form.getByLabel(/I agree to the Privacy Policy/).check();
     let submissions = 0;
     await page.route("**/api/enquiries", async route => {
       submissions++;
       const body = route.request().postDataJSON();
       expect(body.kind).toBe("contact");
       expect(body.data.email).toBe("qa@example.invalid");
+      expect(body.data.consent).toBe(true);
       await route.fulfill({ status: submissions === 1 ? 503 : 200, json: { message: submissions === 1 ? "QA receiver unavailable. Try again." : "Your enquiry has been received." } });
     });
     await form.getByRole("button", { name: "Send enquiry" }).click();
@@ -159,7 +163,7 @@ for (const route of ["/contact", "/portfolio"]) {
 
 test("homepage shows the revised marketing content and contact path", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Your growth. Our focus." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Digital Marketing Solutions for your Growth" })).toBeVisible();
   await expect(page.locator("#services .service-card h3")).toHaveCount(6);
   await expect(page.locator("#services .service-tagline")).toHaveCount(0);
 
@@ -224,11 +228,12 @@ test("normal-motion homepage scroll popup and focus", async ({ page }) => {
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Close popup" })).toBeFocused();
   await dialog.getByRole("button", { name: "Send enquiry" }).click();
-  await expect(dialog.locator('[aria-invalid="true"]')).toHaveCount(3);
+  await expect(dialog.locator('[aria-invalid="true"]')).toHaveCount(4);
   await dialog.getByLabel("Your name").fill("QA Example");
   await dialog.getByLabel("Email address").fill("qa@example.invalid");
   const message = "A local popup test. This enquiry must not be delivered.";
   await dialog.getByLabel("What do you have in mind?").fill(message);
+  await dialog.getByLabel(/I agree to the Privacy Policy/).check();
   await page.route("**/api/enquiries", route => route.fulfill({ status: 503, json: { message: "QA receiver unavailable." } }));
   await dialog.getByRole("button", { name: "Send enquiry" }).click();
   await expect(dialog.getByRole("alert")).toContainText("QA receiver unavailable");
@@ -302,7 +307,7 @@ test("brand intro exits, skips, and respects reduced motion", async ({ page }, t
   await expect(intro).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("preloader.png") });
   await expect(intro).toBeHidden({ timeout: 5000 });
-  await page.getByRole("link", { name: "Explore services", exact: true }).click();
+  await page.getByRole("link", { name: "Find out how we can help", exact: true }).click();
   await expect(page).toHaveURL(/\/services$/);
   await expect(intro).toBeVisible();
   await expect(intro).toBeHidden({ timeout: 5000 });

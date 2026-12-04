@@ -1,4 +1,4 @@
-import { socialLinks } from "@/lib/site";
+import { contactDetails } from "@/lib/cms/contacts";
 import styles from "./SocialLinks.module.css";
 
 function SocialIcon({ platform }: { platform: string }) {
@@ -11,7 +11,8 @@ function SocialIcon({ platform }: { platform: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h5a3 3 0 0 1 0 6H3V6Zm0 6h5a3 3 0 0 1 0 6H3v-6ZM15 6h5M14 14h7c0-5-7-5-7 0 0 4 5 5 7 2"/></svg>;
 }
 
-export function SocialLinks() {
+export async function SocialLinks() {
+  const { profiles: socialLinks } = await contactDetails();
   if (!socialLinks.length) return null;
   return <nav className={styles.socials} aria-label="Follow AR Digital Marketing">
     {socialLinks.map(({ label, href }) => <a key={label} className={styles.link} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} (opens in a new tab)`}>

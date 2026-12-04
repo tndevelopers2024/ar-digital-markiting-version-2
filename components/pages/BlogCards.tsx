@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { blogPosts } from "@/lib/blog-data";
+import { publishedArticles } from "@/lib/cms/posts";
 
-export function BlogCards({ exclude, showImages = true, limit }: { exclude?: string; showImages?: boolean; limit?: number }) {
-  const posts = blogPosts.filter(post => post.slug !== exclude).slice(0, limit);
+export async function BlogCards({ exclude, showImages = true, limit }: { exclude?: string; showImages?: boolean; limit?: number }) {
+  const posts = (await publishedArticles()).filter(post => post.slug !== exclude).slice(0, limit);
   return <div className="blog-list-grid">{posts.map(post => <article key={post.slug}>
     <Link data-cursor="Read" href={`/blogs/${post.slug}`}>
-      {showImages && !exclude && <div className="listing-photo blog-listing-photo">
+      {showImages && !exclude && post.card.src && <div className="listing-photo blog-listing-photo">
         <Image src={post.card.src} alt={post.card.alt} fill sizes="(max-width: 767px) 100vw, (max-width: 1100px) 50vw, 33vw" />
       </div>}
       <div className="blog-card-copy">

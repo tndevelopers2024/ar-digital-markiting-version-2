@@ -26,3 +26,4 @@
 @keyframes keepUpright { from { transform:translate(-50%,-50%) rotate(0deg); } to { transform:translate(-50%,-50%) rotate(-360deg); } }
 @media(prefers-reduced-motion:reduce) { .ring,.center,.orbiter,.orbiter > span { animation:none; } .pause { display:none; } }
 @media(max-width:767px) { .banner { grid-template-columns:1fr; gap:12px; } .visual { min-height:300px; max-width:360px; width:100%; margin:auto; } .ring,.orbiter { width:min(240px,calc(100% - 80px)); } .orbiter > span { padding:10px 14px; font-size:13px; } .center { font-size:25px; padding:24px; } .description { font-size:16px; } }
+@media(max-width:767px),(pointer:coarse) { .pause { min-height:44px; margin-block:24.5px -5.5px; } }

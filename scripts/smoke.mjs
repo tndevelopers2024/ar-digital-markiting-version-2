@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 createRequire(require.resolve('next/package.json'))('@next/env').loadEnvConfig(process.cwd());
 const base = process.env.TEST_BASE_URL || 'http://localhost:3002';
-const manifest = JSON.parse(await fs.readFile('.next/prerender-manifest.json', 'utf8'));
-const routes = Object.keys(manifest.routes).filter(path => !path.startsWith('/_') && !/\.(xml|txt|svg|ico|png)$/.test(path) && path !== '/opengraph-image' && !/^\/projects(?:\/|$)/.test(path));
+// Discover the currently published routes, including newly created blog posts.
+const routes = new Set(['/', '/about', '/services', '/portfolio', '/team', '/blogs', '/contact', '/privacy-policy', '/terms-and-conditions']);
 const assets = new Set();
 const pages = new Map();
 for (const path of routes) {
@@ -16,6 +15,7 @@ for (const path of routes) {
   assert.equal(response.headers.get('x-powered-by'), null);
   const html = await response.text();
   pages.set(path, html);
+  for (const match of html.matchAll(/<a\b[^>]*href="(\/(?:blogs|services)\/[a-z0-9-]+)"/g)) routes.add(match[1]);
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `${path}: one h1`);
   assert.match(html, /<title>[^<]+<\/title>/, `${path}: title`);
   assert.match(html, /<meta name="description" content="[^"]+"/, `${path}: description`);
@@ -69,4 +69,4 @@ assert.equal((await post('x'.repeat(17000), 5)).status, 413);
 assert.equal((await post(JSON.stringify({ kind: 'contact', company: 'bot', data: { name: 'QA Example', email: 'qa@example.invalid', service: 'Not sure yet', message: 'Local validation test; must not be delivered.' } }), 6)).status, 400);
 for (let i = 0; i < 5; i++) assert.equal((await post('{}', 7)).status, 400);
 assert.equal((await post('{}', 7)).status, 429);
-console.log(`PASS: ${routes.length} pages, ${assets.size} local assets, internal links, fragments, common heroes, metadata, unique IDs, image alternatives, 404s, security headers, and API rejection/rate-limit paths. No enquiries sent.`);
+console.log(`PASS: ${routes.size} pages, ${assets.size} local assets, internal links, fragments, common heroes, metadata, unique IDs, image alternatives, 404s, security headers, and API rejection/rate-limit paths. No enquiries sent.`);

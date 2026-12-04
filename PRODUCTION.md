@@ -81,3 +81,22 @@ Before launch, test a real approved enquiry through the receiver and inbox/CRM, 
 - Add an approved privacy notice reflecting the actual host, enquiry processor, and data practices.
 - Complete Firefox and manual real-device/screen-reader review; automated desktop/mobile navigation, portfolio filters/dialog focus/Escape, FAQ keyboard controls, form recovery, reduced-motion rendering, and narrow-screen checks now pass.
 - After deployment, verify HTTPS and redirects, canonical URLs, sitemap and robots, real delivery, performance, monitoring, and rollback.
+
+## Content studio
+
+Open `/admin` to manage blog posts and the existing page sections. Set the server-only
+`CMS_ADMIN_PASSWORD` to a unique secret of at least 16 characters. Changing it invalidates
+existing sessions. Production sign-in requires HTTPS.
+
+Local development stores page overrides, posts, image files and editor sessions in
+`.cms/content.db`. Keep that directory and the password out of Git. On a persistent
+Node server, set `CMS_DATABASE_URL` to a SQLite file URL on a backed-up volume.
+For ephemeral or multi-instance hosting, configure a shared libSQL database using
+`CMS_DATABASE_URL` and `CMS_DATABASE_TOKEN` before deployment. Back up the database
+and test restoration, including an uploaded image.
+
+Saving a blog draft preserves the current published version. Save and preview opens
+a private article preview. Publish updates the website and unpublish removes the
+public article. Images have public URLs so they can appear on published pages.
+Page section edits take effect when the editor selects Publish changes. Content
+publishing works through the database and requires no Git push.

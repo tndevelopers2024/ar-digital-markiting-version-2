@@ -3,8 +3,8 @@ import { POST } from "../../app/api/enquiries/route";
 import { site } from "../../lib/site";
 import { config } from "../../lib/config";
 
-const contact = { kind: "contact", company: "", data: { name: "QA Example", email: "qa@example.invalid", service: "Not sure yet", message: "A controlled local test with no remote delivery." } };
-const audit = { kind: "audit", company: "", data: { name: "QA Example", email: "qa@example.invalid", website: "https://example.invalid", budget: config.audit.budgets[0] } };
+const contact = { kind: "contact", company: "", data: { name: "QA Example", email: "qa@example.invalid", service: "Not sure yet", message: "A controlled local test with no remote delivery.", consent: true } };
+const audit = { kind: "audit", company: "", data: { name: "QA Example", email: "qa@example.invalid", website: "https://example.invalid", budget: config.audit.budgets[0], consent: true } };
 let savedFetch: typeof fetch;
 let savedEndpoint: string | undefined;
 let savedToken: string | undefined;
@@ -81,12 +81,14 @@ test("missing receiver and insecure receiver fail closed", async () => {
   expect((await POST(request(contact))).status).toBe(503);
 });
 
-test("untrusted origins, honeypots, invalid services and unsafe website URLs are rejected", async () => {
+test("untrusted origins, honeypots, invalid services, unsafe website URLs and missing consent are rejected", async () => {
   expect((await POST(request(contact, { origin: "https://untrusted.invalid" }))).status).toBe(403);
   expect((await POST(request(contact, { "content-type": "text/plain" }))).status).toBe(415);
   expect((await POST(request({ ...contact, company: "spam" }))).status).toBe(400);
   expect((await POST(request({ ...contact, data: { ...contact.data, service: "unknown" } }))).status).toBe(400);
   expect((await POST(request({ ...audit, data: { ...audit.data, website: "javascript:alert(1)" } }))).status).toBe(400);
+  expect((await POST(request({ ...contact, data: { ...contact.data, consent: false } }))).status).toBe(400);
+  expect((await POST(request({ ...audit, data: { ...audit.data, consent: undefined } }))).status).toBe(400);
 });
 
 test("oversized request body is rejected", async () => {

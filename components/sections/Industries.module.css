@@ -39,3 +39,5 @@
 @media(max-width:1000px) { .option { gap:9px; font-size:13px; padding:19px 9px; } .menu { padding-inline:4px; } .showcase { gap:8px; } .heading > p { max-width:310px; } }
 @media(max-width:800px) { .heading { display:block; } .heading > p { margin-top:20px; max-width:480px; } .showcase { grid-template-columns:1fr; } .menu { padding:18px 8px 8px; } .options { grid-template-columns:1fr 1fr; } .option { padding:14px 10px; } .menuFooter { padding-top:18px; } .photo { aspect-ratio:1.9; } }
 @media(max-width:480px) { .showcase { padding:7px; border-radius:24px; } .option { font-size:11px; gap:8px; min-height:65px; } .option > svg { width:18px; height:18px; } .detail { padding:22px 14px 14px; } .detail h3 { font-size:29px; } .photoLabel { left:12px; top:12px; font-size:10px; } .detailFooter a { font-size:11px; padding:12px 14px; } .photoNumber { font-size:50px; } }
+@media(max-width:767px) { .heading > p, .description { font-size:16px; } }
+@media(max-width:767px),(pointer:coarse) { .playback { min-height:44px; } .detailFooter a { display:inline-flex; align-items:center; min-height:44px; } }
