@@ -9,7 +9,7 @@ export function Hero() {
     <div className={styles.copy}>
       <h1 id="hero-heading" className={styles.title}>{copy.headlineFirstLine}<br/>{copy.headlineSecondLine}<br/><span>{copy.headlineAccent}</span></h1>
       <p className={styles.description}>{copy.introduction}</p>
-      <div className={styles.actions}><Link href="#services" className={styles.primary}>{copy.serviceButton}</Link></div>
+      <div className={styles.actions}><Link href="#services" className={styles.primary}>{copy.serviceButton}</Link><Link href="/contact" className={styles.secondary}>{copy.contactButton}<span aria-hidden="true">→</span></Link></div>
     </div>
     <div className={styles.visual} tabIndex={0} role="img" aria-label="Illustrative marketing plan connecting search, paid ads, and social content to a customer enquiry. This is a concept, not live performance data.">
       <div className={styles.board} aria-hidden="true">

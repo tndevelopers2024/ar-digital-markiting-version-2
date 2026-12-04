@@ -78,8 +78,8 @@ export function MediaPicker({
             }}
           />
         </label>
-        <button type="button" onClick={library}>
-          Media library
+        <button type="button" onClick={library} aria-expanded={items !== null}>
+          {items ? "Close library" : "Media library"}
         </button>
         {value && (
           <>

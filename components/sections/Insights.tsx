@@ -3,10 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { blogSlugs, homeImages } from "@/lib/config";
 import { Section } from "@/components/ui/Section";
-import { publishedArticles } from "@/lib/cms/posts";
+import { publishedArticleList } from "@/lib/cms/posts";
 import { blogPosts } from "@/lib/blog-data";
 export async function Insights() {
- const all = await publishedArticles();
+ // New posts come first, then built-in ones, so the newest 3 plus every built-in post
+ // covers both cases: 3+ new posts, or fewer with featured built-in posts filling in.
+ const { posts: all } = await publishedArticleList({ limit: 3 + blogPosts.length });
  const newPosts = all.filter(post => !blogPosts.some(seed => seed.slug === post.id));
  const featured = [...newPosts, ...blogSlugs.flatMap(id => all.filter(post => post.id === id))];
  const posts = [...featured, ...all.filter(post => !featured.includes(post))].slice(0,3);

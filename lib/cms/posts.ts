@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { randomUUID } from "node:crypto";
 import { connection } from "next/server";
-import { MongoServerError } from "mongodb";
+import { MongoServerError, type Filter } from "mongodb";
 import sanitize from "sanitize-html";
 import { blogPosts, type BlogPost } from "@/lib/blog-data";
 import { innerPageImages } from "@/lib/config";
@@ -13,7 +13,7 @@ import {
   type Article,
   type ArticleRecord,
 } from "./article";
-import { collections } from "./db";
+import { collections, type PostDoc } from "./db";
 
 function escape(text: string) {
   return text
@@ -66,40 +66,163 @@ export function originalBody(id: string, body: string) {
     return blogPosts.find((post) => post.slug === id);
 }
 
-export const listArticles = cache(async (): Promise<ArticleRecord[]> => {
-  const { posts } = await collections();
-  const rows = await posts
-    .find(
-      {},
-      { projection: { _id: 1, version: 1, draft: 1, live: 1, deleted: 1 } },
-    )
-    .sort({ position: -1, _id: 1 })
-    .toArray();
-  const deletedIds = new Set(
-    rows.filter((row) => row.deleted).map((row) => row._id),
-  );
-  const stored: ArticleRecord[] = rows
-    .filter((row) => !row.deleted)
-    .map((row) => ({
-      id: row._id,
-      version: row.version,
-      draft: row.draft,
-      live: row.live,
-    }));
-  const byId = new Map(stored.map((record) => [record.id, record]));
-  const seedIds = new Set(seeds.map((seed) => seed.id));
-  return [
-    ...stored.filter((post) => !seedIds.has(post.id)),
-    ...seeds
-      .filter(({ id }) => !deletedIds.has(id))
-      .map(
-        ({ id, article }) =>
-          byId.get(id) ?? { id, version: 0, draft: article, live: article },
-      ),
-  ];
-});
+const seedIds = seeds.map((seed) => seed.id);
+const newestFirst = { position: -1, _id: 1 } as const;
 
-type PublishedSummary = Pick<
+// One post for the editor or preview: built-in posts come from code until they are first saved.
+export const articleRecord = cache(
+  async (id: string): Promise<ArticleRecord | null> => {
+    const { posts } = await collections();
+    const row = await posts.findOne(
+      { _id: id },
+      { projection: { _id: 1, version: 1, draft: 1, live: 1, deleted: 1 } },
+    );
+    if (row)
+      return row.deleted
+        ? null
+        : { id: row._id, version: row.version, draft: row.draft, live: row.live };
+    const seed = seeds.find((seed) => seed.id === id);
+    return seed
+      ? { id: seed.id, version: 0, draft: seed.article, live: seed.article }
+      : null;
+  },
+);
+
+export type PostStatus = "published" | "draft";
+export type StudioRow = {
+  id: string;
+  title: string;
+  slug: string;
+  status: "Published" | "Draft" | "Unpublished edits";
+};
+type StudioRowDoc = {
+  _id: string;
+  title: string;
+  slug: string;
+  live: boolean;
+  edited: boolean;
+  deleted?: boolean;
+};
+// The fields sameArticle compares, so the database can tell whether a published
+// post has unpublished edits without sending the article text.
+const articlePaths = [
+  "title",
+  "slug",
+  "summary",
+  "category",
+  "minutes",
+  "card.src",
+  "card.alt",
+  "heroSrc",
+  "body",
+  "seoTitle",
+  "seoDescription",
+];
+const studioRowFields = {
+  title: "$draft.title",
+  slug: "$draft.slug",
+  live: { $eq: [{ $type: "$live" }, "object"] },
+  edited: {
+    $or: articlePaths.map((path) => ({
+      $ne: [`$draft.${path}`, `$live.${path}`],
+    })),
+  },
+  deleted: 1,
+};
+function studioRow(row: StudioRowDoc): StudioRow {
+  return {
+    id: row._id,
+    title: row.title,
+    slug: row.slug,
+    status: !row.live ? "Draft" : row.edited ? "Unpublished edits" : "Published",
+  };
+}
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// One page of the studio's post list, newest first, with built-in posts at the end.
+// Only titles, URLs and status leave the database.
+export async function studioPosts({
+  search,
+  status,
+  page,
+  perPage,
+}: {
+  search: string;
+  status: PostStatus | null;
+  page: number;
+  perPage: number;
+}) {
+  const { posts } = await collections();
+  const pattern = search ? new RegExp(escapeRegExp(search), "i") : null;
+  const own: Filter<PostDoc> = {
+    _id: { $nin: seedIds },
+    deleted: { $ne: true },
+  };
+  const matching: Filter<PostDoc> = {
+    ...own,
+    ...(pattern && {
+      $or: [{ "draft.title": pattern }, { draft_slug: pattern }],
+    }),
+    ...(status && {
+      live:
+        status === "published"
+          ? { $type: "object" }
+          : { $not: { $type: "object" } },
+    }),
+  };
+  const offset = (page - 1) * perPage;
+  const [ownMatching, ownPublished, ownAll, ownRows, storedSeeds] =
+    await Promise.all([
+      posts.countDocuments(matching),
+      posts.countDocuments({ ...own, live: { $type: "object" } }),
+      posts.countDocuments(own),
+      posts
+        .aggregate<StudioRowDoc>([
+          { $match: matching },
+          { $sort: newestFirst },
+          { $skip: offset },
+          { $limit: perPage },
+          { $project: studioRowFields },
+        ])
+        .toArray(),
+      posts
+        .aggregate<StudioRowDoc>([
+          { $match: { _id: { $in: seedIds } } },
+          { $project: studioRowFields },
+        ])
+        .toArray(),
+    ]);
+  const stored = new Map(storedSeeds.map((row) => [row._id, row]));
+  const builtIn = seeds.flatMap(({ id, article }): StudioRow[] => {
+    const row = stored.get(id);
+    if (row?.deleted) return [];
+    return [
+      row
+        ? studioRow(row)
+        : { id, title: article.title, slug: article.slug, status: "Published" },
+    ];
+  });
+  const builtInMatching = builtIn.filter(
+    (row) =>
+      (!pattern || pattern.test(row.title) || pattern.test(row.slug)) &&
+      (!status || (status === "published") === (row.status !== "Draft")),
+  );
+  const builtInPublished = builtIn.filter((row) => row.status !== "Draft");
+  const seedStart = Math.max(0, offset - ownMatching);
+  return {
+    rows: [
+      ...ownRows.map(studioRow),
+      ...builtInMatching.slice(seedStart, seedStart + perPage - ownRows.length),
+    ],
+    matching: ownMatching + builtInMatching.length,
+    published: ownPublished + builtInPublished.length,
+    drafts: ownAll - ownPublished + builtIn.length - builtInPublished.length,
+  };
+}
+
+export type PublishedSummary = Pick<
   Article,
   "slug" | "title" | "summary" | "minutes" | "category" | "card"
 > & { id: string };
@@ -110,47 +233,68 @@ function summary(
   const { slug, title, summary, minutes, category, card } = post;
   return { id, slug, title, summary, minutes, category, card };
 }
+const summaryFields = {
+  _id: 1,
+  "live.slug": 1,
+  "live.title": 1,
+  "live.summary": 1,
+  "live.minutes": 1,
+  "live.category": 1,
+  "live.card": 1,
+};
 
+// Published posts for the website, newest first with built-in posts at the end.
+// Pass offset and limit to fetch one page; total counts every published post.
+export async function publishedArticleList({
+  offset = 0,
+  limit,
+  exclude,
+}: { offset?: number; limit?: number; exclude?: string } = {}): Promise<{
+  posts: PublishedSummary[];
+  total: number;
+}> {
+  await connection();
+  const { posts } = await collections();
+  const own: Filter<PostDoc> = {
+    _id: { $nin: seedIds },
+    live: { $type: "object" },
+    ...(exclude && { live_slug: { $ne: exclude } }),
+  };
+  const page = posts
+    .find(own, { projection: summaryFields })
+    .sort(newestFirst)
+    .skip(offset);
+  if (limit !== undefined) page.limit(limit);
+  const [ownTotal, ownPosts, storedSeeds] = await Promise.all([
+    posts.countDocuments(own),
+    limit === 0 ? [] : page.toArray(),
+    posts
+      .find({ _id: { $in: seedIds } }, { projection: summaryFields })
+      .toArray(),
+  ]);
+  const overrides = new Map(storedSeeds.map((row) => [row._id, row.live]));
+  const builtIn = seeds.flatMap((seed) => {
+    const post = overrides.has(seed.id)
+      ? overrides.get(seed.id)
+      : seed.article;
+    return post && post.slug !== exclude ? [summary(seed.id, post)] : [];
+  });
+  const seedStart = Math.max(0, offset - ownTotal);
+  const seedEnd =
+    limit === undefined ? undefined : seedStart + limit - ownPosts.length;
+  return {
+    posts: [
+      ...ownPosts.flatMap((row) => (row.live ? [summary(row._id, row.live)] : [])),
+      ...builtIn.slice(seedStart, seedEnd),
+    ],
+    total: ownTotal + builtIn.length,
+  };
+}
+
+// Every published post (for the sitemap).
 export const publishedArticles = cache(
-  async (): Promise<PublishedSummary[]> => {
-    await connection();
-    const { posts } = await collections();
-    const rows = await posts
-      .find(
-        {},
-        {
-          projection: {
-            _id: 1,
-            "live.slug": 1,
-            "live.title": 1,
-            "live.summary": 1,
-            "live.minutes": 1,
-            "live.category": 1,
-            "live.card": 1,
-          },
-        },
-      )
-      .sort({ position: -1, _id: 1 })
-      .toArray();
-    const overrides = new Map(
-      rows.map((row) => [
-        row._id,
-        row.live ? summary(row._id, row.live) : null,
-      ]),
-    );
-    const seedIds = new Set(seeds.map((seed) => seed.id));
-    const newPosts = Array.from(overrides).flatMap(([id, post]) =>
-      !seedIds.has(id) && post ? [post] : [],
-    );
-    return [
-      ...newPosts,
-      ...seeds.flatMap((seed) => {
-        if (!overrides.has(seed.id)) return [summary(seed.id, seed.article)];
-        const post = overrides.get(seed.id);
-        return post ? [post] : [];
-      }),
-    ];
-  },
+  async (): Promise<PublishedSummary[]> =>
+    (await publishedArticleList()).posts,
 );
 
 export const publishedArticle = cache(

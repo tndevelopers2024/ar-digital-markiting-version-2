@@ -1,17 +1,23 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
 import { gsap } from "@/lib/gsap";
 import { Brand } from "./Brand";
 import styles from "./Loader.module.css";
 
+const INTRO_KEY = "ar-intro";
+
 export function Loader() {
-  const pathname = usePathname();
   const ref = useRef<HTMLDivElement>(null);
   const skip = useRef<HTMLButtonElement>(null);
   const dismiss = useRef<() => void>(() => {});
+  // Plays once per browser visit: not again on page changes or reloads in the same tab.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      if (sessionStorage.getItem(INTRO_KEY)) return;
+    } catch {
+      return;
+    }
     const element = ref.current;
     if (!element) return;
     let finished = false;
@@ -19,6 +25,8 @@ export function Loader() {
     const finish = () => {
       if (finished) return;
       finished = true;
+      // Marked here (not on start) so React's development double-run still shows it once.
+      try { sessionStorage.setItem(INTRO_KEY, "seen"); } catch {}
       timeline?.kill();
       element.style.display = "none";
       element.setAttribute("aria-hidden", "true");
@@ -42,7 +50,7 @@ export function Loader() {
     window.addEventListener("keydown", onKey);
     const timeout = window.setTimeout(finish, 3500);
     return () => { window.clearTimeout(timeout); window.removeEventListener("keydown", onKey); ctx.revert(); element.style.display = "none"; dismiss.current = () => {}; };
-  }, [pathname]);
+  }, []);
   return <div ref={ref} className={styles.loader} aria-hidden="true" data-testid="brand-preloader">
     <div className={styles.top}><Brand /><span>IDEAS INTO IMPACT</span></div>
     <div className={styles.center} data-loader-center>

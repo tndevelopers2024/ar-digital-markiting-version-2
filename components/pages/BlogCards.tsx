@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { publishedArticles } from "@/lib/cms/posts";
+import { publishedArticleList, type PublishedSummary } from "@/lib/cms/posts";
 
-export async function BlogCards({ exclude, showImages = true, limit }: { exclude?: string; showImages?: boolean; limit?: number }) {
-  const posts = (await publishedArticles()).filter(post => post.slug !== exclude).slice(0, limit);
+// Pass posts to show a page you already fetched; otherwise it fetches the newest `limit` posts.
+export async function BlogCards({ exclude, showImages = true, limit, posts: page }: { exclude?: string; showImages?: boolean; limit?: number; posts?: PublishedSummary[] }) {
+  const posts = page ?? (await publishedArticleList({ limit, exclude })).posts;
   return <div className="blog-list-grid">{posts.map(post => <article key={post.slug}>
     <Link data-cursor="Read" href={`/blogs/${post.slug}`}>
       {showImages && !exclude && post.card.src && <div className="listing-photo blog-listing-photo">

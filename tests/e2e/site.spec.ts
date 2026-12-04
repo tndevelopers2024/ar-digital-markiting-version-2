@@ -166,6 +166,8 @@ test("homepage shows the revised marketing content and contact path", async ({ p
   await expect(page.getByRole("heading", { name: "Digital Marketing Solutions for your Growth" })).toBeVisible();
   await expect(page.locator("#services .service-card h3")).toHaveCount(6);
   await expect(page.locator("#services .service-tagline")).toHaveCount(0);
+  await expect(page.locator("#services .card-action").filter({ hasText: "Explore service" })).toHaveCount(6);
+  await expect(page.getByRole("heading", { name: /Big ambitions/ })).toHaveCount(0);
 
   const reasons = page.locator("#why-us");
   await expect(reasons.getByRole("heading", { name: "Why Choose AR Digital?" })).toBeVisible();
@@ -222,7 +224,7 @@ test("normal-motion homepage scroll popup and focus", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => sessionStorage.removeItem("project-popup-seen"));
   await page.goto("/");
-  const target = page.locator("#main > section").nth(3);
+  const target = page.locator("#insights");
   await target.scrollIntoViewIfNeeded();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -268,13 +270,14 @@ for (const width of [320, 375, 768, 1024, 1920]) {
   });
 }
 
-test("hero presents the agency and one clear action", async ({ page }) => {
+test("hero presents the agency, its services and a contact path", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator("#hero");
   await expect(hero.getByRole("heading", { level: 1 })).toContainText("Digital marketing");
   const action = hero.getByRole("link", { name: "Explore services" });
   await expect(action).toHaveAttribute("href", "#services");
-  await expect(hero.getByRole("link")).toHaveCount(1);
+  await expect(hero.getByRole("link", { name: "Talk to our team" })).toHaveAttribute("href", "/contact");
+  await expect(hero.getByRole("link")).toHaveCount(2);
   await action.click();
   await expect(page).toHaveURL(/#services$/);
 });
@@ -300,22 +303,39 @@ test("industry showcase selection updates the feature", async ({ page }, testInf
   await expect(page).toHaveURL(/\/contact$/);
 });
 
-test("brand intro exits, skips, and respects reduced motion", async ({ page }, testInfo) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/contact", { waitUntil: "domcontentloaded" });
-  const intro = page.getByTestId("brand-preloader");
-  await expect(intro).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("preloader.png") });
-  await expect(intro).toBeHidden({ timeout: 5000 });
-  await page.getByRole("link", { name: "Find out how we can help", exact: true }).click();
-  await expect(page).toHaveURL(/\/services$/);
-  await expect(intro).toBeVisible();
-  await expect(intro).toBeHidden({ timeout: 5000 });
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(intro).toBeVisible();
-  await intro.getByRole("button", { name: "Skip intro" }).click();
-  await expect(intro).toBeHidden();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await expect(intro).toBeHidden();
+test("brand intro plays once per visit, skips, and respects reduced motion", async ({ browser }, testInfo) => {
+  // Fresh contexts: the shared prepare() step marks the intro as already seen.
+  const visit = async (reducedMotion: "reduce" | "no-preference") => {
+    const context = await browser.newContext({ baseURL: testInfo.project.use.baseURL, reducedMotion });
+    const page = await context.newPage();
+    await page.addInitScript(() => sessionStorage.setItem("project-popup-seen", "1"));
+    return { context, page, intro: page.getByTestId("brand-preloader") };
+  };
+
+  const first = await visit("no-preference");
+  await first.page.goto("/contact", { waitUntil: "domcontentloaded" });
+  await expect(first.intro).toBeVisible();
+  await first.page.screenshot({ path: testInfo.outputPath("preloader.png") });
+  await expect(first.intro).toBeHidden({ timeout: 5000 });
+  await first.page.getByRole("link", { name: "Find out how we can help", exact: true }).click();
+  await expect(first.page).toHaveURL(/\/services$/);
+  await first.page.waitForTimeout(1500);
+  await expect(first.intro).toBeHidden();
+  await first.page.reload({ waitUntil: "load" });
+  await first.page.waitForTimeout(1500);
+  await expect(first.intro).toBeHidden();
+  await first.context.close();
+
+  const skipped = await visit("no-preference");
+  await skipped.page.goto("/contact", { waitUntil: "domcontentloaded" });
+  await expect(skipped.intro).toBeVisible();
+  await skipped.intro.getByRole("button", { name: "Skip intro" }).click();
+  await expect(skipped.intro).toBeHidden();
+  await skipped.context.close();
+
+  const reduced = await visit("reduce");
+  await reduced.page.goto("/contact", { waitUntil: "load" });
+  await reduced.page.waitForTimeout(1500);
+  await expect(reduced.intro).toBeHidden();
+  await reduced.context.close();
 });

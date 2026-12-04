@@ -134,3 +134,9 @@
 /* A single message and action keep the first screen focused. */
 .hero.hero { grid-template-rows: auto; }
 .description { min-height: 0; }
+
+/* On phones the decorative strategy card is skipped so services follow the headline directly. */
+@media(max-width:767px) { .visual { display:none; } }
+.secondary > span { transition:transform .2s ease; }
+.secondary:hover > span { transform:translateX(4px); }
+@media(prefers-reduced-motion:reduce) { .secondary > span { transition:none; } }

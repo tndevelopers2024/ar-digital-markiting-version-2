@@ -6,7 +6,13 @@
 .card :global(.service-copy) { padding:0 8px; }
 .card.card :global(.service-copy h3) { margin-top:12px; }
 .card :global(.service-tags) { margin-top:16px; padding-right:0; max-width:100%; }
-.card :global(.card-action) { position:static; align-self:flex-end; margin:8px 8px 0; flex-shrink:0; }
+/* Visible "Explore service" row; its ::after stretches over the card so the whole card is clickable. */
+.card :global(.card-action) { position:static; display:flex; align-items:center; justify-content:space-between; gap:12px; width:auto; height:auto; margin:0 16px; padding:16px 0 14px; border-top:1px solid #e3e9f2; border-radius:0; flex-shrink:0; font-size:15px; font-weight:600; color:var(--brand-blue); text-decoration:none; }
+.card :global(.card-action)::after { content:""; position:absolute; inset:0; z-index:1; }
+.card :global(.card-action):focus-visible { outline:none; }
+.arrow { transition:transform .2s ease; }
+.card:hover .arrow, .card:focus-within .arrow { transform:translateX(4px); }
+@media(prefers-reduced-motion:reduce) { .arrow { transition:none; } }
 @media(max-width:1100px) { .image { height:210px; }.featured { height:240px; } }
 @media(max-width:767px) { .image,.featured { height:auto; aspect-ratio:1.6; } }
 

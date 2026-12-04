@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireEditor } from "@/lib/cms/auth";
-import { listArticles } from "@/lib/cms/posts";
+import { articleRecord } from "@/lib/cms/posts";
 import { BlogArticle } from "@/components/pages/BlogArticle";
 export default async function Preview({
   params,
@@ -10,8 +10,7 @@ export default async function Preview({
 }) {
   await requireEditor();
   const { id } = await params;
-  const post =
-    (await listArticles()).find((post) => post.id === id) ?? notFound();
+  const post = (await articleRecord(id)) ?? notFound();
   return (
     <>
       <div className="cms-previewbar">

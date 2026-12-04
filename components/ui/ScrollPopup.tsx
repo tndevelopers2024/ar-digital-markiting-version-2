@@ -23,7 +23,8 @@ export function ScrollPopup() {
 
   useEffect(() => {
     const element = dialog.current;
-    const target = document.querySelector("#main > section:nth-of-type(4)");
+    // Waits until the visitor has read most of the homepage (the Latest Blogs section).
+    const target = document.getElementById("insights");
     if (!element || !target) return;
     let shown = false;
     try { shown = sessionStorage.getItem("project-popup-seen") === "1"; } catch {}

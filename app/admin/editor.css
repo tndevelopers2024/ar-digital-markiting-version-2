@@ -29,7 +29,6 @@
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--line);
-  box-shadow: 0 4px 24px rgba(36, 76, 130, 0.04);
 }
 .cms-header-inner {
   width: min(100% - 48px, 1240px);
@@ -184,7 +183,6 @@
   padding: 18px 20px;
   display: grid;
   gap: 6px;
-  box-shadow: 0 4px 16px rgba(36, 76, 130, 0.035);
 }
 .cms-stat span {
   font-size: 0.82rem;
@@ -212,7 +210,6 @@
   background: #ffffff;
   border: 1px solid var(--line);
   border-radius: var(--radius, 24px);
-  box-shadow: var(--shadow, 0 4px 12px rgba(36, 76, 130, 0.025), 0 16px 48px rgba(36, 76, 130, 0.065));
 }
 .cms-list {
   overflow: hidden;
@@ -280,7 +277,6 @@
   background: var(--blue);
   border-color: var(--blue);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(40, 94, 174, 0.22);
 }
 .cms-studio .cms-primary:hover {
   background: #1f4f96;
@@ -413,6 +409,20 @@
 .cms-actions-pub .cms-primary,
 .cms-actions-pub .cms-full {
   grid-column: 1 / -1;
+}
+/* Every publication button stays one line, so all rows share the same height. */
+.cms-studio .cms-actions-pub button {
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+.cms-side > section {
+  container-type: inline-size;
+}
+/* Too narrow for two labels side by side: stack them instead of wrapping. */
+@container (max-width: 270px) {
+  .cms-actions-pub {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .cms-actions-stack {
   display: grid;
@@ -650,4 +660,158 @@
   border-radius: 14px;
   background: #f8faff;
   margin-top: 12px;
+}
+
+/* Way back to the post list from the editor. */
+.cms-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 6px 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted-ink);
+  text-decoration: none;
+  transition: color 0.2s var(--ease, ease);
+}
+.cms-back:hover {
+  color: var(--blue);
+}
+.cms-back span {
+  transition: transform 0.2s var(--ease, ease);
+}
+.cms-back:hover span {
+  transform: translateX(-3px);
+}
+/* Confirmation after an action, such as deleting a post. */
+.cms-banner-note {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f0f6ff;
+  border: 1px solid #cfe0f6;
+  color: var(--blue);
+}
+.cms-empty .cms-primary {
+  justify-self: center;
+  margin-top: 8px;
+}
+/* The article body hides its own outline, so the whole writing box shows focus instead. */
+.cms-rich:has(.cms-writing:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cms-back,
+  .cms-back span {
+    transition: none;
+  }
+}
+
+/* Post list: search, filter and pages */
+.cms-list-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.cms-search {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 320px;
+  max-width: 460px;
+}
+.cms-studio .cms-search input {
+  background: #ffffff;
+  border-radius: 999px;
+  padding-inline: 18px;
+}
+.cms-filter {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+}
+.cms-filter a {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--muted-ink);
+  transition:
+    background 0.2s var(--ease, ease),
+    color 0.2s var(--ease, ease);
+}
+.cms-filter a:hover {
+  color: var(--blue);
+}
+.cms-filter a[aria-current="page"] {
+  background: #edf3fc;
+  color: var(--blue);
+}
+.cms-results {
+  margin: 0 0 12px;
+  font-size: 0.86rem;
+  color: var(--muted-ink);
+}
+.cms-results a,
+.cms-empty > a:not(.cms-primary) {
+  color: var(--blue);
+  font-weight: 600;
+}
+.cms-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 20px;
+  font-size: 0.87rem;
+}
+.cms-pager ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cms-pager :is(a, ol span),
+.cms-pager .pager-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 600;
+}
+.cms-pager a:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.cms-pager [aria-current="page"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+.cms-pager .pager-gap {
+  border-color: transparent;
+  background: none;
+  min-width: 20px;
+  padding: 0;
+}
+.cms-pager span.pager-step {
+  color: var(--muted-ink);
+  opacity: 0.55;
 }

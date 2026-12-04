@@ -102,10 +102,15 @@ export const NavBody = ({ children, className, visible }: NavBodyProps) => {
         damping: 38,
       }}
       style={{
-        minWidth: visible ? "min(calc(100% - 32px), 1100px)" : "min(100%, 1800px)",
+        minWidth: visible ? "min(calc(100% - 32px), 1100px)" : "0px",
+        maxWidth: visible ? "1800px" : "none",
+        // At the top of the page the logo and Contact button sit on the same edges as the
+        // page content (.section-container: min(100% - 112px, 1392px)).
+        paddingLeft: visible ? "20px" : "max(56px, calc((100% - 1392px) / 2))",
+        paddingRight: visible ? "4px" : "max(56px, calc((100% - 1392px) / 2))",
       }}
       className={cn(
-        "pointer-events-auto relative z-[60] mx-auto hidden w-full max-w-[1800px] flex-row items-center justify-between self-start rounded-full bg-transparent pl-5 pr-1 min-[1200px]:flex transition-colors duration-300",
+        "pointer-events-auto relative z-[60] mx-auto hidden w-full flex-row items-center justify-between self-start rounded-full bg-transparent min-[1200px]:flex transition-[color,background-color,border-color,padding-left,padding-right] duration-300",
         visible && "bg-white/95 border border-black/5",
         className,
       )}

@@ -16,7 +16,7 @@ export function Services() {
     <div className="services-grid">{items.map((service, index) => <div key={service.slug} className={`service-slot service-slot-${index}`} data-reveal><Card className={`service-card service-${service.slug} ${styles.card}`} tilt={false}>
       <div className={`${styles.image} ${index < 2 ? styles.featured : ""}`}><Image src={images[service.slug as keyof typeof images].src} alt={images[service.slug as keyof typeof images].alt} fill sizes="(max-width: 767px) 100vw, (max-width: 1100px) 50vw, 33vw"/></div>
       <div className="service-copy"><h3>{service.name}</h3><p className="service-description">{service.description}</p></div>
-      <Link className="card-action" href={siteFeatures.servicePages ? `/services/${destinations[service.slug] ?? "web-development"}` : "/contact"} aria-label={`${siteFeatures.servicePages ? "Explore" : "Ask about"} ${service.name}`}/>
+      <Link className="card-action" href={siteFeatures.servicePages ? `/services/${destinations[service.slug] ?? "web-development"}` : "/contact"}>{siteFeatures.servicePages ? copy.cardLinkText : copy.cardContactText}<span className="sr-only">: {service.name}</span><span className={styles.arrow} aria-hidden="true">→</span></Link>
     </Card></div>)}</div>
     {siteFeatures.servicePages && <Link className="all-services-link" href="/services">{copy.linkText}</Link>}
   </Section>;

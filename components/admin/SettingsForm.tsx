@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import type { SiteSettings } from "@/lib/cms/settings";
 import { updateSiteSettings } from "@/app/admin/settings/actions";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 export function SettingsForm({
   initial,
@@ -21,6 +22,7 @@ export function SettingsForm({
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  useLeaveWarning(dirty);
 
   function patch(values: Partial<SiteSettings>) {
     setForm((current) => ({ ...current, ...values }));
@@ -73,6 +75,7 @@ export function SettingsForm({
                 Business email
                 <input
                   type="email"
+                  spellCheck={false}
                   placeholder="hello@your-domain.com"
                   value={form.email}
                   onChange={(e) => patch({ email: e.target.value })}
@@ -124,6 +127,8 @@ export function SettingsForm({
               <label>
                 Primary phone number
                 <input
+                  type="tel"
+                  inputMode="tel"
                   value={form.dubaiPhone}
                   onChange={(e) => patch({ dubaiPhone: e.target.value })}
                 />
@@ -138,6 +143,8 @@ export function SettingsForm({
               <label>
                 Secondary phone number
                 <input
+                  type="tel"
+                  inputMode="tel"
                   value={form.indiaPhone}
                   onChange={(e) => patch({ indiaPhone: e.target.value })}
                 />
@@ -152,6 +159,8 @@ export function SettingsForm({
               <label>
                 WhatsApp number (with country code)
                 <input
+                  type="tel"
+                  inputMode="tel"
                   value={form.whatsappPhone}
                   onChange={(e) => patch({ whatsappPhone: e.target.value })}
                 />
@@ -166,7 +175,8 @@ export function SettingsForm({
                 Instagram URL
                 <input
                   type="url"
-                  placeholder="https://instagram.com/..."
+                  spellCheck={false}
+                  placeholder="https://instagram.com/…"
                   value={form.instagramUrl}
                   onChange={(e) => patch({ instagramUrl: e.target.value })}
                 />
@@ -175,7 +185,8 @@ export function SettingsForm({
                 LinkedIn URL
                 <input
                   type="url"
-                  placeholder="https://linkedin.com/company/..."
+                  spellCheck={false}
+                  placeholder="https://linkedin.com/company/…"
                   value={form.linkedinUrl}
                   onChange={(e) => patch({ linkedinUrl: e.target.value })}
                 />
@@ -184,7 +195,8 @@ export function SettingsForm({
                 Behance URL
                 <input
                   type="url"
-                  placeholder="https://behance.net/..."
+                  spellCheck={false}
+                  placeholder="https://behance.net/…"
                   value={form.behanceUrl}
                   onChange={(e) => patch({ behanceUrl: e.target.value })}
                 />

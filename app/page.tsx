@@ -5,7 +5,6 @@ import { About } from "@/components/sections/About";
 import { Services } from "@/components/sections/Services";
 import { WhyChooseUs } from "@/components/sections/WhyChooseUs";
 import { Industries } from "@/components/sections/Industries";
-import { GrowthBanner } from "@/components/sections/GrowthBanner";
 import { HowWeWork } from "@/components/sections/HowWeWork";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { FAQ } from "@/components/sections/FAQ";
@@ -24,5 +23,5 @@ export default async function Home() {
   const {email} = await contactDetails();
   const {seoDescription} = defaults;
   const organization = { "@context": "https://schema.org", "@type": "Organization", name: config.name, url: config.url, ...(email ? {email} : {}), description: seoDescription, knowsAbout: config.services };
-  return <><JsonLd data={organization}/><Experience/><Navbar/><main id="main" className="homepage"><Hero/><Services/><WhyChooseUs/><About/><HowWeWork homepage/><Industries/><Testimonials/><FAQ/><Insights/><GrowthBanner/><FinalCTA/></main><Footer showInvitation={false}/></>;
+  return <><JsonLd data={organization}/><Experience/><Navbar/><main id="main" className="homepage"><Hero/><Services/><WhyChooseUs/><About/><HowWeWork homepage/><Industries/><Testimonials/><FAQ/><Insights/><FinalCTA/></main><Footer showInvitation={false}/></>;
 }

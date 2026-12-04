@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useState, useEffect, useTransition } from "react";
+import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   blankArticle,
@@ -10,6 +11,7 @@ import {
 } from "@/lib/cms/article";
 import { deletePost, savePost } from "@/app/admin/actions";
 import { MediaPicker } from "./MediaPicker";
+import { useLeaveWarning } from "./useLeaveWarning";
 const RichEditor = dynamic(
   () => import("./RichEditor").then((module) => module.RichEditor),
   { ssr: false, loading: () => <p>Opening editor…</p> },
@@ -27,62 +29,17 @@ export function PostEditor({ record }: { record: ArticleRecord | null }) {
   );
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  // Unpublish and delete both ask first; only one question shows at a time.
+  const [confirm, setConfirm] = useState<null | "delete" | "unpublish">(null);
   const [pending, start] = useTransition();
-  useEffect(() => {
-    if (!dirty) return;
-    const message = "You have unsaved changes. Leave this page without saving?";
-    // Reloading or closing the tab.
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    // Links inside the studio (top bar, logo) change pages without unloading,
-    // so ask before following them. Runs before Next's Link handler.
-    const leaveByLink = (event: MouseEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      )
-        return;
-      const link = (event.target as Element | null)?.closest?.("a[href]");
-      if (!(link instanceof HTMLAnchorElement)) return;
-      if (link.closest('[contenteditable="true"]')) return;
-      if (link.target && link.target !== "_self") return;
-      if (link.origin !== window.location.origin || link.hasAttribute("download"))
-        return;
-      if (link.pathname === window.location.pathname) return;
-      if (!window.confirm(message)) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    };
-    // The Sign out button submits a form.
-    const leaveBySubmit = (event: SubmitEvent) => {
-      if (!window.confirm(message)) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    };
-    window.addEventListener("beforeunload", warn);
-    document.addEventListener("click", leaveByLink, true);
-    document.addEventListener("submit", leaveBySubmit, true);
-    return () => {
-      window.removeEventListener("beforeunload", warn);
-      document.removeEventListener("click", leaveByLink, true);
-      document.removeEventListener("submit", leaveBySubmit, true);
-    };
-  }, [dirty]);
+  useLeaveWarning(dirty);
   function update(patch: Partial<Article>) {
     setData((current) => ({ ...current, ...patch }));
     setDirty(true);
     setNotice("");
   }
   function save(mode: "publish" | "draft" | "unpublish", preview = false) {
+    setConfirm(null);
     start(async () => {
       const result = await savePost(id, version, data, mode);
       if (!("id" in result)) {
@@ -110,16 +67,19 @@ export function PostEditor({ record }: { record: ArticleRecord | null }) {
     start(async () => {
       const result = await deletePost(id, version);
       if ("error" in result) {
-        setConfirmDelete(false);
+        setConfirm(null);
         setNotice(result.error);
         return;
       }
       setDirty(false);
-      router.replace("/admin");
+      router.replace("/admin?deleted=1");
     });
   }
   return (
     <div className="cms-shell">
+      <Link href="/admin" className="cms-back">
+        <span aria-hidden="true">←</span> All posts
+      </Link>
       <div className="cms-titlebar">
         <div>
           <h1>{record ? "Edit post" : "Create post"}</h1>
@@ -191,29 +151,60 @@ export function PostEditor({ record }: { record: ArticleRecord | null }) {
               <button type="button" onClick={() => save("draft", true)}>
                 Save &amp; preview
               </button>
-              {live && (
+              {live && !confirm && (
                 <button
                   type="button"
                   className="cms-full cms-danger"
-                  onClick={() => save("unpublish")}
+                  onClick={() => {
+                    setNotice("");
+                    setConfirm("unpublish");
+                  }}
                 >
                   Unpublish
                 </button>
               )}
-              {id && !confirmDelete && (
+              {id && !confirm && (
                 <button
                   type="button"
                   className="cms-full cms-danger cms-delete"
                   onClick={() => {
                     setNotice("");
-                    setConfirmDelete(true);
+                    setConfirm("delete");
                   }}
                 >
                   Delete post
                 </button>
               )}
             </div>
-            {id && confirmDelete && (
+            {live && confirm === "unpublish" && (
+              <div
+                className="cms-delete-confirm"
+                role="group"
+                aria-labelledby="cms-unpublish-question"
+              >
+                <p id="cms-unpublish-question">
+                  Take this post off the website? It stays saved here as a
+                  draft, and you can publish it again later.
+                </p>
+                <div className="cms-actions">
+                  <button
+                    type="button"
+                    className="cms-danger-strong"
+                    onClick={() => save("unpublish")}
+                  >
+                    Yes, unpublish
+                  </button>
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={() => setConfirm(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+            {id && confirm === "delete" && (
               <div
                 className="cms-delete-confirm"
                 role="group"
@@ -235,7 +226,7 @@ export function PostEditor({ record }: { record: ArticleRecord | null }) {
                   <button
                     type="button"
                     autoFocus
-                    onClick={() => setConfirmDelete(false)}
+                    onClick={() => setConfirm(null)}
                   >
                     Cancel
                   </button>
@@ -251,6 +242,8 @@ export function PostEditor({ record }: { record: ArticleRecord | null }) {
             <label>
               URL slug
               <input
+                spellCheck={false}
+                autoComplete="off"
                 value={data.slug}
                 onChange={(e) => {
                   setCustomSlug(true);

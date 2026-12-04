@@ -71,6 +71,8 @@ async function openDatabase(): Promise<Db> {
       db
         .collection<PostDoc>("posts")
         .createIndex({ draft_slug: 1 }, { unique: true }),
+      // Post lists are sorted newest first.
+      db.collection<PostDoc>("posts").createIndex({ position: -1, _id: 1 }),
       db
         .collection<PostDoc>("posts")
         .createIndex(

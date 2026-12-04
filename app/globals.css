@@ -1468,19 +1468,21 @@ button:disabled { cursor:wait; opacity:.65; }
 }
 
 /* Why Choose AR Digital */
-#why-us { width:min(calc(100% - 80px),1440px); padding-block:64px; }
+/* Same width as the other homepage sections (.section-container). */
+#why-us { padding-block:64px; }
 #why-us .centered-heading { margin-bottom:40px; }
 .why-us-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:18px; }
 .why-us-grid article { grid-column:span 2; padding:clamp(20px,2.5vw,32px); border:1px solid #dce5f1; border-radius:22px; background:#fff; }
 .why-us-grid article:nth-last-child(-n+2) { grid-column:span 3; }
-.why-us-grid h3 { margin-bottom:12px; font:500 clamp(20px,2vw,26px)/1.2 var(--font-heading),sans-serif; color:var(--brand-blue); }
+/* Same title style as the homepage service cards. */
+.why-us-grid h3 { margin-bottom:12px; font:700 24px/1.25 var(--font-heading),sans-serif; letter-spacing:-.7px; color:var(--brand-blue); }
 .why-us-grid p { font-size:15px; line-height:1.75; color:#596474; }
 @media(max-width:900px) {
   .why-us-grid article { grid-column:span 3; }
   .why-us-grid article:last-child { grid-column:1/-1; }
 }
 @media(max-width:767px) {
-  #why-us { width:calc(100% - 32px); padding-block:40px; }
+  #why-us { padding-block:40px; }
   #why-us .centered-heading { margin-bottom:24px; }
   .why-us-grid { display:flex; flex-direction:column; gap:12px; }
 }
@@ -1695,3 +1697,5 @@ button:disabled { cursor:wait; opacity:.65; }
     cursor: default !important;
   }
 }
+.blog-pagination { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:48px; font-size:15px; }.blog-pagination ol { display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0; }.blog-pagination :is(a,ol span) { display:inline-grid; place-items:center; min-width:44px; min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:999px; background:#fff; color:var(--foreground); transition:border-color var(--duration-normal,.2s) var(--ease,ease),color var(--duration-normal,.2s) var(--ease,ease); }.blog-pagination a:hover { border-color:var(--brand-blue); color:var(--brand-blue); }.blog-pagination [aria-current="page"] { background:var(--brand-blue); border-color:var(--brand-blue); color:#fff; font-weight:600; }.blog-pagination .pager-gap { border-color:transparent; background:none; min-width:24px; padding:0; color:var(--muted); }.blog-pagination .pager-step { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 18px; border:1px solid var(--border); border-radius:999px; background:#fff; }.blog-pagination span.pager-step { color:var(--muted); opacity:.55; }
+@media(max-width:767px) { .blog-pagination { margin-top:32px; gap:12px 8px; }.blog-pagination ol { order:-1; flex-basis:100%; justify-content:center; gap:4px; }.blog-pagination :is(a,ol span) { min-width:40px; padding:0 10px; }.blog-pagination .pager-step { padding:0 16px; } }

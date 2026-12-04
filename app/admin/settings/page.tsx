@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { StudioHeader } from "@/components/admin/StudioHeader";
 import { SettingsForm } from "@/components/admin/SettingsForm";
 import { requireEditor } from "@/lib/cms/auth";
@@ -14,6 +15,9 @@ export default async function AdminSettingsPage() {
     <>
       <StudioHeader />
       <div className="cms-shell">
+        <Link href="/admin" className="cms-back">
+          <span aria-hidden="true">←</span> Blog posts
+        </Link>
         <SettingsForm
           initial={current}
           defaults={defaults}

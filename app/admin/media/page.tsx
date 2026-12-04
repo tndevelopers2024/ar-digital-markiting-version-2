@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { StudioHeader } from "@/components/admin/StudioHeader";
 import { MediaManager } from "@/components/admin/MediaManager";
 import { requireEditor } from "@/lib/cms/auth";
@@ -20,6 +21,9 @@ export default async function AdminMediaPage() {
     <>
       <StudioHeader />
       <div className="cms-shell">
+        <Link href="/admin" className="cms-back">
+          <span aria-hidden="true">←</span> Blog posts
+        </Link>
         <MediaManager initial={items} />
       </div>
     </>

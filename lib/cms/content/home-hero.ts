@@ -9,6 +9,7 @@ export const defaults = {
   introduction:
     "We help businesses reach the right people through SEO, paid advertising, social media, and creative content.",
   serviceButton: "Explore services",
+  contactButton: "Talk to our team",
   studioMark: "ar",
   studioLabel: " / growth studio",
   boardLabel: "THE BIGGER PICTURE",

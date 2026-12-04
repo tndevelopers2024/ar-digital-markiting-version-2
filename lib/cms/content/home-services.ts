@@ -70,4 +70,6 @@ export const defaults = {
   paragraph2:
     "Connected marketing services, built around your next business goal.",
   linkText: "Explore our full range of services",
+  cardLinkText: "Explore service",
+  cardContactText: "Ask about this service",
 } as const;

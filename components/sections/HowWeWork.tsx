@@ -27,8 +27,7 @@ export function HowWeWork({ homepage = false }: { homepage?: boolean }) {
           const { title, description } = homepage ? step.homepage : step.about;
           return (
             <article key={step.label} className={styles.card}>
-              <div className={styles.top}><span className={styles.icon}><StepIcon kind={step.icon}/></span></div>
-              <span className={styles.label}>{step.label}</span>
+              <div className={styles.top}><span className={styles.label}>{step.label}</span><span className={styles.icon}><StepIcon kind={step.icon}/></span></div>
               <h3>{title}</h3>
               <p className={styles.description}>{description}</p>
               <p className={styles.detail}>{step.detail}</p>

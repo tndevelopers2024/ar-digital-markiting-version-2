@@ -47,7 +47,7 @@ export function StudioHeader() {
           >
             View site
           </a>
-          <form action={logout}>
+          <form action={logout} data-leaves-page>
             <button className="cms-signout">Sign out</button>
           </form>
         </nav>
